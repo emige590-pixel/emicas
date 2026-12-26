@@ -1,0 +1,13 @@
+{
+  "name": "naipe-casino-platform",
+  "version": "1.0.0",
+  "description": "Plataforma Naipe (Truco Paulista, Truco Mineiro, Cacheta e Dominó) + Painel Admin + Facebook Pixel/CAPI + Supabase & Vercel",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  }
+}

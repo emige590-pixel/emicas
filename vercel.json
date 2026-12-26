@@ -1,0 +1,50 @@
+{
+  "version": 2,
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 30,
+      "includeFiles": "{supabase,views}/**"
+    }
+  },
+  "redirects": [
+    {
+      "source": "/admin",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/admin/(.*)",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/admin.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/adm",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/painel",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/painel-np-9x4k82m7q3v5z9w2",
+      "destination": "/api/index.js?__admin_ui=1"
+    },
+    {
+      "source": "/painel-np-9x4k82m7q3v5z9w2/(.*)",
+      "destination": "/api/index.js?__admin_ui=1"
+    }
+  ]
+}

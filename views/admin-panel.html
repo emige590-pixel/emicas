@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="theme-color" content="#061A50" />
+  <title>Naipe — Backoffice Restrito</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin.css?v=20261226adm1" />
+</head>
+<body>
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <section class="adm-login-screen" id="admLoginScreen">
+    <div class="adm-login-card">
+      <div class="adm-login-brand">
+        <span class="adm-brand-chip">N</span>
+        <div>
+          <h1>Naipe Backoffice</h1>
+          <p>Acesso administrativo criptografado e restrito</p>
+        </div>
+      </div>
+
+      <form id="admLoginForm" class="adm-form">
+        <div class="adm-field">
+          <label for="admLoginEmail">E-MAIL DO ADMINISTRADOR</label>
+          <input id="admLoginEmail" type="email" placeholder="Digite seu e-mail administrativo" required autocomplete="username" />
+        </div>
+        <div class="adm-field">
+          <label for="admLoginPass">SENHA</label>
+          <input id="admLoginPass" type="password" placeholder="Digite sua senha" required autocomplete="current-password" />
+        </div>
+        <p class="adm-login-error hidden" id="admLoginError"></p>
+        <button type="submit" class="adm-btn adm-btn-green adm-btn-full" id="admLoginSubmit">Entrar no Painel</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN ADMIN SHELL ==================== -->
+  <div class="adm-app hidden" id="admApp">
+    <!-- Sidebar -->
+    <aside class="adm-sidebar" id="admSidebar">
+      <div class="adm-sidebar-head">
+        <div class="adm-brand-row">
+          <span class="adm-brand-chip sm">N</span>
+          <div>
+            <strong class="adm-brand-title">Naipe</strong>
+            <span class="adm-brand-sub">BACKOFFICE</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="adm-nav" id="admNav">
+        <button type="button" class="adm-nav-btn active" data-adm-tab="overview">
+          <span class="adm-nav-ico">📊</span>
+          <span>Visão Geral</span>
+        </button>
+        <button type="button" class="adm-nav-btn" data-adm-tab="users">
+          <span class="adm-nav-ico">👥</span>
+          <span>Clientes</span>
+          <span class="adm-nav-badge hidden" id="badgeTotalUsers">0</span>
+        </button>
+        <button type="button" class="adm-nav-btn" data-adm-tab="gateway">
+          <span class="adm-nav-ico">⚡</span>
+          <span>Gateway</span>
+        </button>
+        <button type="button" class="adm-nav-btn" data-adm-tab="pixel">
+          <span class="adm-nav-ico">🎯</span>
+          <span>Facebook Pixel &amp; CAPI</span>
+        </button>
+        <button type="button" class="adm-nav-btn" data-adm-tab="matches">
+          <span class="adm-nav-ico">🃏</span>
+          <span>Jogadas dos Clientes</span>
+        </button>
+        <button type="button" class="adm-nav-btn" data-adm-tab="deposits">
+          <span class="adm-nav-ico">💰</span>
+          <span>Depósitos PIX</span>
+          <span class="adm-nav-badge hidden" id="badgePendingDeposits">0</span>
+        </button>
+        <button type="button" class="adm-nav-btn" data-adm-tab="withdrawals">
+          <span class="adm-nav-ico">🏦</span>
+          <span>Saques PIX</span>
+          <span class="adm-nav-badge amber hidden" id="badgePendingWithdrawals">0</span>
+        </button>
+        <button type="button" class="adm-nav-btn" data-adm-tab="settings">
+          <span class="adm-nav-ico">⚙️</span>
+          <span>Configurações &amp; SQL</span>
+        </button>
+      </nav>
+
+      <div class="adm-sidebar-foot">
+        <a href="/" target="_blank" class="adm-open-lobby-link">↗ Abrir Cassino / Mesas</a>
+        <button type="button" class="adm-logout-btn" id="btnAdmLogout">Sair da conta</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="adm-main">
+      <header class="adm-topbar">
+        <div class="adm-topbar-left">
+          <button type="button" class="adm-burger" id="btnAdmBurger" aria-label="Menu">☰</button>
+          <div>
+            <h2 class="adm-page-title" id="admPageTitle">Visão Geral</h2>
+            <p class="adm-page-sub" id="admPageSub">Métricas financeiras, partidas ao vivo e conversões</p>
+          </div>
+        </div>
+        <div class="adm-topbar-right">
+          <span class="adm-db-pill" id="admStorageBadge">Verificando banco...</span>
+          <button type="button" class="adm-btn adm-btn-outline" id="btnAdmRefresh">↻ Atualizar</button>
+        </div>
+      </header>
+
+      <main class="adm-content" id="admContent"></main>
+    </div>
+  </div>
+
+  <!-- Modal Global Admin -->
+  <div class="adm-modal-backdrop hidden" id="admModalBackdrop">
+    <div class="adm-modal-card" id="admModalCard">
+      <div class="adm-modal-head">
+        <h3 id="admModalTitle">Detalhes</h3>
+        <button type="button" class="adm-modal-close" id="btnCloseAdmModal">&times;</button>
+      </div>
+      <div class="adm-modal-body" id="admModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Admin -->
+  <div class="adm-toast hidden" id="admToast"></div>
+
+  <script src="/admin.js?v=20261226adm10"></script>
+</body>
+</html>
