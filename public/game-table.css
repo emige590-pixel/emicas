@@ -1488,6 +1488,57 @@
   background: #6B85BC;
 }
 
+.dom-pass-turn-btn {
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #B86E14 0%, #8F5108 100%);
+  border: 1.8px solid #F6B95E;
+  box-shadow: 0 4px 16px rgba(246, 185, 94, 0.28);
+  color: #FFF7E8;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  animation: domPassPulse 1.3s ease-in-out infinite;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.dom-pass-turn-btn strong {
+  font-weight: 800;
+  color: #FFE0A3;
+}
+
+.dom-pass-turn-btn:hover {
+  filter: brightness(1.08);
+}
+
+.dom-pass-turn-btn:active {
+  transform: scale(0.96);
+}
+
+.dom-pass-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #FFD07B;
+  flex-shrink: 0;
+}
+
+.dom-pass-arrow {
+  font-size: 15px;
+  font-weight: 800;
+  color: #FFE0A3;
+}
+
+@keyframes domPassPulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(246, 185, 94, 0.24); }
+  50% { box-shadow: 0 4px 22px rgba(246, 185, 94, 0.52); }
+}
+
 /* Dual "Ponta [pip]" Green Pill Buttons (Image 4!) */
 .dom-ponta-choice-row {
   display: flex;

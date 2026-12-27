@@ -2611,7 +2611,7 @@
       turnSecondsLeft: DOMINO_TURN_SECONDS,
       consecutivePasses: 0,
       pendingChoiceTileIdx: null,
-      autoPassing: false,
+      lastPassWho: null,
       handSummary: null // Populated at end of hand (Image 5 card!)
     };
 
@@ -2741,6 +2741,17 @@
       d.turnSecondsLeft = Math.max(0, d.turnSecondsLeft - 1);
       updateDominoTimerDomOnly();
 
+      if (d.turn === 'you') {
+        const hasAnyNow = d.youHand.some((t) => canPlayDominoTile(t, d));
+        // Se o jogador está sem peça nenhuma para encaixar e não clicou em "Passar a vez" em 3s, passa automaticamente sem nunca travar
+        if (!hasAnyNow && d.turnSecondsLeft <= DOMINO_TURN_SECONDS - 3) {
+          clearInterval(dominoTickInterval);
+          dominoTickInterval = null;
+          handleDominoPass('you');
+          return;
+        }
+      }
+
       if (d.turnSecondsLeft <= 0) {
         clearInterval(dominoTickInterval);
         dominoTickInterval = null;
@@ -2754,25 +2765,15 @@
           } else {
             handleDominoPass('you');
           }
+        } else {
+          aiDominoTurn();
         }
       }
     }, 1000);
 
-    if (d.turn === 'you') {
-      // In 2-seat classic Dominó (DORMEM 14), if player has no playable tile, auto-pass smoothly after 1.4s
-      const hasAny = d.youHand.some((t) => canPlayDominoTile(t, d));
-      if (!hasAny) {
-        d.autoPassing = true;
-        renderCurrentTable();
-        dominoAutoPassTimeout = setTimeout(() => {
-          if (!session || session.finished || !session.domino) return;
-          d.autoPassing = false;
-          handleDominoPass('you');
-        }, 1450);
-      }
-    } else {
-      // Opponent "PENSANDO..." for 1.8s - 2.7s so user sees the live timer ring & PENSANDO...
-      const thinkMs = 1800 + Math.floor(Math.random() * 900);
+    if (d.turn === 'opp') {
+      // Opponent "PENSANDO..." for 1.6s - 2.4s so user sees the live timer ring & PENSANDO...
+      const thinkMs = 1600 + Math.floor(Math.random() * 800);
       dominoAiTimeout = setTimeout(aiDominoTurn, thinkMs);
     }
   }
@@ -2780,6 +2781,10 @@
   function handleDominoPass(who) {
     if (!session || session.finished || !session.domino) return;
     const d = session.domino;
+    if (d.handSummary) return;
+    clearDominoTimers();
+    d.pendingChoiceTileIdx = null;
+    d.lastPassWho = who;
     d.consecutivePasses += 1;
     if (d.consecutivePasses >= 2) {
       if (session.botMustWin && d.boneyard.length > 0 && d.oppHand.length > 0) {
@@ -2825,6 +2830,7 @@
     d.youHand.splice(idx, 1);
     d.pendingChoiceTileIdx = null;
     d.consecutivePasses = 0;
+    d.lastPassWho = null;
     placeDominoOnSide(tile, chosenSide, d);
     playSfx('card');
 
@@ -2917,6 +2923,7 @@
         (playedTile.b === d.leftEnd && playedTile.a === d.rightEnd);
 
       d.consecutivePasses = 0;
+      d.lastPassWho = null;
       placeDominoOnSide(playedTile, best.side, d);
       playSfx('card');
 
@@ -2957,6 +2964,7 @@
     const fitsLeft = tile.a === d.leftEnd || tile.b === d.leftEnd;
 
     d.consecutivePasses = 0;
+    d.lastPassWho = null;
     placeDominoOnSide(tile, fitsLeft ? 'left' : 'right', d);
     playSfx('card');
 
@@ -3918,6 +3926,7 @@
         `;
       };
 
+      const hasPlayableYouTile = d.youHand.some((t) => canPlayDominoTile(t, d));
       let promptZoneHtml = '';
       if (isYouTurn && d.pendingChoiceTileIdx !== null) {
         promptZoneHtml = `
@@ -3932,18 +3941,26 @@
             </button>
           </div>
         `;
+      } else if (isYouTurn && !hasPlayableYouTile) {
+        promptZoneHtml = `
+          <button type="button" class="dom-pass-turn-btn" id="btnDomPassTurn">
+            <span class="dom-pass-dot"></span>
+            <span>Sem peça · <strong>Passar a vez</strong></span>
+            <span class="dom-pass-arrow">→</span>
+          </button>
+        `;
       } else if (isYouTurn) {
         promptZoneHtml = `
           <div class="dom-turn-pill active">
             <span class="dom-pill-dot"></span>
-            <span>${d.autoPassing ? 'Sem encaixe: passando a vez...' : 'Sua vez: encaixe uma peça'}</span>
+            <span>${d.lastPassWho === 'opp' ? `${session.opponent} passou · Sua vez` : 'Sua vez: encaixe uma peça'}</span>
           </div>
         `;
       } else {
         promptZoneHtml = `
           <div class="dom-turn-pill waiting">
             <span class="dom-pill-dot muted"></span>
-            <span>Vez de ${session.opponent}</span>
+            <span>${d.lastPassWho === 'you' ? `Você passou · Vez de ${session.opponent}` : `Vez de ${session.opponent}`}</span>
           </div>
         `;
       }
@@ -4541,11 +4558,24 @@
       renderCurrentTable();
     });
 
+    document.getElementById('btnDomPassTurn')?.addEventListener('click', () => {
+      const d = session?.domino;
+      if (!d || d.turn !== 'you' || d.handSummary) return;
+      playSfx('card');
+      handleDominoPass('you');
+    });
+
     document.getElementById('dominoPlayerHand')?.addEventListener('click', (e) => {
       const tileEl = e.target.closest('[data-dom-idx]');
       if (!tileEl || !session?.domino) return;
       const d = session.domino;
-      if (d.turn !== 'you' || d.handSummary || d.autoPassing) return;
+      if (d.turn !== 'you' || d.handSummary) return;
+      const hasAny = d.youHand.some((t) => canPlayDominoTile(t, d));
+      if (!hasAny) {
+        playSfx('card');
+        handleDominoPass('you');
+        return;
+      }
       const idx = Number(tileEl.dataset.domIdx);
       if (d.pendingChoiceTileIdx === idx) {
         // Clicking the already-selected dual-end tile cancels selection
